@@ -1,4 +1,4 @@
-<!-- Generated from tmtroot/agents.tmt. Edit that, then `tomet export .`. -->
+<!-- Generated from tmtroot/agents.tmt. Edit that, then `tomet-convert .`. -->
 
 # Immermemo
 
@@ -33,7 +33,7 @@ All Markdown files (`README.md`, `AGENTS.md`, `CLAUDE.md`) are generated build a
 
 - Never edit a `.md` file directly.
 - Always edit the corresponding `.tmt` file under `tmtroot/`.
-- Run `just docs` (or `tomet export .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
+- Run `just docs` (or `tomet-convert .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
 - Direct edits to generated `.md` files will be overwritten and will fail CI / lint checks.
 
 ## What this is
@@ -88,7 +88,7 @@ as the code they sit beside.
 
 ## UI & Slint conventions
 
-- **Vertical centering in `HorizontalLayout`**:
+- **Vertical centering in \`HorizontalLayout\`**:
   - Slint's `HorizontalLayout` has no cross-axis alignment (`align-items: center`).
 Children without explicit/fixed heights stretch across the full row height.
 `Text` elements vertically center their text glyphs within their stretched box
@@ -133,8 +133,8 @@ that would live.
 
 Documentation verification recipes in `justfile`:
 
-- `just docs`: Generates derived documents via `tomet export .` and formats them.
-- `just docs-check`: Verifies `tomet check .`, `tomet format --check .`, and `tomet export --check .`.
+- `just docs`: Generates derived documents via `tomet-convert .` and formats them.
+- `just docs-check`: Verifies `tomet check .`, `tomet format --check .`, and `tomet-convert --check .`.
 
 ## Task tracking & Workspaces
 
