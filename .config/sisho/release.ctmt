@@ -1,0 +1,10 @@
+packages {
+  immermemo {
+    tag_prefix: v
+    version_files: (
+      (path: "nix/pkgs/immermemo.nix", pattern: [version = "<?version(version)>";])
+      (path: "app/android/app/build.gradle.kts", pattern: [versionName = "<?version(version)>"])
+    )
+    changelog {
+      blueprint: "tmtroot/schema/changelog.blueprint.tmt"
+} } }

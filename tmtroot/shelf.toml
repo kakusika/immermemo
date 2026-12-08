@@ -1,8 +1,0 @@
-[book]
-title = "Immermemo docs"
-lang  = "en"
-dest  = "dist"
-
-[build]
-base  = "/immermemo"
-kinds = ["*", "!config", "!index"]
