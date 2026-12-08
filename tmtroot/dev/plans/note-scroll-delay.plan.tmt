@@ -2,7 +2,7 @@
 ::id(plan-note-scroll-delay)
 ::meta(
   category: ("slint", "ui")
-  status:   "upstream"
+  status: "upstream"
 )
 
 =[ ノートの最上部でスクロールの開始が遅れる (SwipeGestureHandlerの押下の保留) ]

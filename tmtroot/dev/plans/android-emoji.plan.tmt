@@ -2,7 +2,7 @@
 ::id(plan-android-emoji)
 ::meta(
   category: ("android")
-  status:   "discussion"
+  status: "discussion"
 )
 
 =[ Androidの実機で絵文字を表示する ]

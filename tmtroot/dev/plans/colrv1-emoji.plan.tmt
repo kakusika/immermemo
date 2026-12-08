@@ -2,7 +2,7 @@
 ::id(plan-colrv1-emoji)
 ::meta(
   category: ("slint", "android")
-  status:   "upstream"
+  status: "upstream"
 )
 
 =[ COLRv1の絵文字フォントが描画できない (swash / femtovg / Slint) ]
