@@ -100,8 +100,13 @@ jobs:
           printf '%s' "$IMMERMEMO_RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
           echo "IMMERMEMO_RELEASE_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
 
+      # The runner's own Android variables point into /usr/local/lib/android,
+      # removed above; cargo-ndk would take ANDROID_NDK_HOME over the dev
+      # shell's ANDROID_NDK_ROOT. Only the dev shell's SDK and NDK are used.
       - name: Build
-        run: nix develop --command just apk-arm
+        run: >-
+          env -u ANDROID_NDK_HOME -u ANDROID_NDK -u ANDROID_NDK_LATEST_HOME -u ANDROID_SDK_ROOT
+          nix develop --command just apk-arm
 
       - name: Package
         run: |
