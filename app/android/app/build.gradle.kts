@@ -3,6 +3,25 @@ plugins {
     kotlin("android")
 }
 
+/**
+ * `major * 10000 + minor * 100 + patch`, so every release's versionCode
+ * is higher than the last one's without a second number to keep in step.
+ */
+fun versionCodeOf(versionName: String): Int {
+    val parts = versionName.split(".").map { it.toIntOrNull() }
+    require(parts.size == 3 && parts.all { it != null }) {
+        "versionName `$versionName` is not MAJOR.MINOR.PATCH"
+    }
+    val (major, minor, patch) = parts.map { it!! }
+    require(minor < 100 && patch < 100) {
+        "versionName `$versionName`: minor and patch must stay below 100 to fit the versionCode"
+    }
+    return major * 10000 + minor * 100 + patch
+}
+
+/** The key that signs published APKs, when the environment provides it (CI does). */
+val releaseKeystore: String? = System.getenv("IMMERMEMO_RELEASE_KEYSTORE")
+
 android {
     namespace = "dev.immermemo.app"
     compileSdk = 34
@@ -11,8 +30,9 @@ android {
         applicationId = "dev.immermemo.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
+        // `sisho release` rewrites this (see .config/sisho/release.ctmt).
         versionName = "0.1.0"
+        versionCode = versionCodeOf(versionName!!)
     }
 
     // The jniLibs directory is populated by `cargo ndk` before this build
@@ -49,11 +69,24 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = System.getenv("CARGO_APK_RELEASE_KEYSTORE_PASSWORD") ?: "android"
         }
+        // The published APKs' key (.github/workflows/release.yml). A PKCS12
+        // keystore has one password for the store and the key.
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("IMMERMEMO_RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("IMMERMEMO_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("IMMERMEMO_RELEASE_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key (a local `just apk`), release builds
+            // keep the debug key, for sideloading onto one's own phone.
+            signingConfig =
+                signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
