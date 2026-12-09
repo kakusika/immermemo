@@ -23,6 +23,11 @@ let
     platformVersions = [ "34" ];
     buildToolsVersions = [ "34.0.0" ];
     includeNDK = true;
+    # rust-skia's prebuilt Android binaries (skia-bindings 0.157) call
+    # libc++'s `std::__hash_memory`, which NDK 29's libc++ does not have:
+    # the app then fails to load (`dlopen ... cannot locate symbol`). NDK 30
+    # has it; nixpkgs offers it only as a release candidate so far.
+    ndkVersion = "30.0.15729638-rc2";
     abiVersions = [ "x86_64" ];
     includeEmulator = true;
     includeSystemImages = true;
