@@ -1,0 +1,248 @@
+::kind(changelog)
+
+::id(changelog-0-1-0)
+
+::export(type: commonmark, path: docs/changelog/0.1.0.md)
+
+::meta(
+  lang: en
+)
+
+@comment[Generated from tmtroot/changelog/0.1.0.tmt. Edit that, then `tomet-convert .`.]
+
+=[ 0.1.0 ]
+
+Released on 2026-12-09.
+
+==[ Features ]
+
+- @strong[android]: publish the arm64 APK from a release tag
+- @strong[shell]: improve multi-select interaction and add 3-state folder selection
+- @strong[app]: switch mobile renderer to Skia by default and drop legacy emoji fallback
+- @strong[shell]: add Starred, Recent, and History library views
+- @strong[sync]: adopt lossless tomet-merge and tomet-edit
+- @strong[ui]: add SheetSurface to sheets, enlarge vault rows, and expand transfer QR
+- @strong[android]: localize launcher app name to ImmerM and イマメモ
+- @strong[ui]: lay the note banner behind the header, under the text that scrolls over it
+- @strong[app]: show a System card with copy buttons on the About page
+- @strong[app]: show which build is running on the About page
+- @strong[app]: add vaults from one sheet, with accounts managed apart from vaults
+- start from the vault registry, survive a missing vault folder, and say why images fail
+- @strong[media]: fetch Git LFS images from the vault's LFS server
+- banners and body images in notes, resolved by file name through tomet
+- @strong[home]: customizable quick actions, enlarged icons, and vault size display
+- free-form note icons and cached image thumbnails
+- @strong[editor]: add heading hierarchy, interactive tasks, wikilink creation, and code/callout styles
+- @strong[home]: redesign active vault card with avatar, direct switcher, and action menu
+- @strong[app]: enhance account representation with avatar caching, badge widget, and vault icons
+- @strong[editor]: render rich lists and interactive note/web links
+- @strong[theme]: integrate Material Design 3 dynamic color system and appearance settings
+- @strong[files]: add global multi-selection with floating action bar and reorganize adapters
+- @strong[android]: make femtovg default and optimize binary size with linker flags and sqlite omits
+- @strong[android]: add renderer-femtovg backend support via OpenGL ES
+- @strong[app]: switch main screen navigation from slide animation to instant visibility
+- @strong[app]: unify page navigation and quick actions into global actions system
+- @strong[ui]: add LongPressRippleArea component and adopt it in long-press elements
+- @strong[ui]: redesign accounts and vaults settings pages
+- @strong[sync, provider]: add multi-provider account support, auto-migration, and per-account vaults
+- @strong[ui]: refine settings structure, bottom navigation drag reordering, and margins
+- @strong[ui]: adopt android native material 3 styling for directory and daily notes
+- @strong[app]: add CalloutBubble component and apply to mini card swipe
+- @strong[ui]: limit bottom bar to 5 items with overflow modal and revert 2px bar height
+- @strong[ui]: enlarge bottom bar icons, add daily calendar placeholder, and add library task view
+- @strong[editor]: move metadata to properties view and fix note scrolling
+- @strong[ui]: customize bottom bar, add library placeholders, and refine swipe reveal gap
+- @strong[ui]: animate modal sheets, tighten swipe gap, and reorder tabs to Home Search Library
+- @strong[ui]: add quick actions modal, slim bottom bar, and enhance mini card swipe affordances
+- @strong[android]: add software renderer feature and decouple Skia
+- @strong[app]: add editor toolbar with undo/redo, smart symbol insertion, and pill layout
+- @strong[credentials]: add in-app SSH key generation and extract credentials crate
+- @strong[provider]: add GitLab synchronization support
+- @strong[provider]: add Forgejo and Gitea synchronization support
+- @strong[android]: support deep-link settings import from camera and URL scheme
+- @strong[app]: add GitHub account integration and zero-config sync
+- @strong[provider]: create immermemo-provider crate with GitHub Device Flow
+- @strong[app]: add QR code settings transfer and sharing
+- @strong[render]: adapt to latest tomet AST and add dedicated @task display
+- @strong[repo]: initialize colocated jj, add deno, and generate AGENTS.md from tmtroot
+- @strong[immermemo]: migrate settings to a modal sheet and reduce bottom nav to 3 tabs
+- @strong[immermemo]: history-navigation swipe carousel in the note sheet
+- @strong[immermemo]: move note properties into the note sheet, add history nav pill
+- @strong[immermemo]: settings toggle for hiding the Android status bar
+- per-device git identity, label conflicts by commit authorship
+- @strong[immermemo]: view-mode rendering for std @conflict
+- @strong[merge]: adopt tomet's std @conflict, retire @mobile.conflict
+- @strong[immermemo]: back/forward note history + mini-card reveal swipe
+- @strong[immermemo]: swipe down to dismiss Vault/History/VaultHistory/Icon sheets
+- @strong[immermemo]: icon picker to set a note's own @meta icon
+- @strong[immermemo]: show a note's \@meta{icon: \@doc.icon(...)} in its list row
+- @strong[immermemo]: render \@doc.icon(name, pkg) inline
+- @strong[immermemo]: follow origami-icons' Icons -> TablerIcons rename
+- @strong[immermemo]: migrate Android packaging to Gradle, add recent-notes widget
+- @strong[immermemo]: Directory List/Grid views, folder-at-a-time browsing
+- @strong[immermemo]: Library hub with 2-column Directory/List/Diary tiles
+- @strong[immermemo]: transparent headers, rename Library, editor FAB + note menu
+- @strong[slint]: restructure Settings into a grouped list of pages
+- @strong[slint]: simplify Home screen and switch Quick Actions to a grid
+- @strong[slint]: flick-to-close note sheet, dim+shadow for hierarchy
+- @strong[slint]: add view/edit modes, pull-to-close detent, and spin sync icon
+- @strong[slint]: polish editor sheet UX, gestures, and mini-card sync button
+- @strong[slint]: implement hierarchical back gesture navigation and lighter haptic ticks
+- @strong[slint]: use \`tomet-stats` for note metrics and format codebase
+- @strong[slint]: add scalable design token system, custom overlay scrollbar, and editor focus refinements
+- @strong[sync, slint]: implement auto-sync, git version history, and mobile UI refinements
+- @strong[index]: implement SQLite and FTS5 search index and integrate into session
+- @strong[slint]: add conflict resolution sheet and sync error handling
+- @strong[sync, vault]: support unrelated history merge and in-tree .git interoperability
+- @strong[merge]: add granular conflict inspection and resolution API
+- @strong[slint]: redesign navigation layout with 5-tab bottom bar and inline note title
+- @strong[ui]: modernize mobile interface with search bar, settings sheet, and action sheets
+- @strong[platform]: add android haptic feedback and configure build styles
+- @strong[appdata]: add font size and theme preference persistence
+- @strong[notes]: implement note title and content search with snippet preview
+
+==[ Fixes ]
+
+- @strong[android]: build with NDK 30 so the app loads again
+- @strong[ci]: build the APK with the dev shell's NDK, not the runner's
+- @strong[ui]: patch i-slint-core SwipeGestureHandler for scroll coexistence
+- @strong[app]: apply contrast setting to wallpaper theme and blend note sheet header gradient
+- @strong[android]: draw emoji with a font the renderer can handle, and reach the symbol fallbacks
+- @strong[media]: do not carry a failed image over to the next build, and report LFS size mismatches by size
+- @strong[provider]: verify TLS with the platform and report why a request was refused
+- @strong[app]: skip headings with no title instead of panicking
+- @strong[ui]: show note file stem only, complete ja i18n, and remove nav haptics
+- @strong[sync]: verify host name against certificate in TLS chain verification
+- @strong[sync]: protect against empty vault wipeout and race condition deletions
+- @strong[render]: replace ComponentFactory with direct composition for robust inline flow elements
+- @strong[slint]: resolve touch double-tap edit, keyboard flicker on Android, and bottom pill layout
+- @strong[immermemo]: guard sheet drag gestures against status bar swipes
+- @strong[immermemo]: keep the Android status bar hidden through a swipe-reveal
+- @strong[immermemo]: hold Android splash until Slint's first frame
+- @strong[immermemo]: hide (not mute) disabled mini-card chevrons, fix right chevron position
+- @strong[immermemo]: adopt updated IconTile for icon picker and conflict badge
+- @strong[ui]: use real Tabler icons where origami-icons used to lack them
+- @strong[slint]: derive Colors surfaces from measured brightness, not a style's assumed direction
+- @strong[slint]: enlarge the mini-card's swipe-up hit area past its visuals
+- @strong[slint]: make note sheet gestures measure in a stationary frame
+- @strong[slint]: fix Vault History row layout and lead with the time
+- @strong[slint]: center the search bar in its header
+
+==[ Performance ]
+
+- @strong[build]: configure hybrid release profile and desktop mimalloc
+- @strong[build]: adopt mold linker and femtovg renderer, format codebase
+- @strong[index]: implement optimistic cold start, schema versioning, and persistent icon metadata
+- @strong[app]: optimize startup latency and avoid blocking work on the first frame
+- @strong[android]: enable LLD identical code folding and Gradle resource shrinking
+- @strong[android]: enable R8 minification and slim SQLite 3 engine
+- @strong[deps]: deduplicate TLS stacks and strip OpenSSL SM2 precomputed table
+- @strong[android]: strip C and Rust unwind tables and fix skia build
+- @strong[index]: avoid O(n\*m) reconcile scan, dedupe SQL and row mapping
+- @strong[sync]: implement automatic repository packing and gc
+- @strong[sync]: implement differential commit staging and checkout
+- optimize release profile for binary size
+- @strong[build]: optimize slint features to wayland-only and prune unused features
+
+==[ Other ]
+
+- @strong[agents]: note the LoaderContext follow-up for the widget bridge
+- @strong[release]: check that the release key opens before building
+- @strong[config]: move to shelf.ctmt and sisho-release, and take the 0.1.0 schemas
+- format the plan documents with tomet 0.6.0
+- @strong[deps]: update dependencies
+- write the declared outputs with tomet-convert
+- @strong[schema]: flatten tmtroot/schema directory and sync catasto@1.0.0.blueprint.ctmt
+- @strong[schema]: flatten tmtroot/schema directory and sync catasto@1.0.0.blueprint.ctmt
+- @strong[deps]: follow tomet 115afe91 and sisho 3456afb7
+- @strong[tasks]: remove completed lfs-images task
+- @strong[deps]: update tomet to latest and adapt AST/API usage
+- @strong[repo]: sync commonfiles, update tomet 0.5 syntax, and format workspace
+- @strong[deps]: update slint to 1.19.0
+- @strong[app]: separate shell, shell-state, and platform into dedicated crates
+- @strong[just]: run docs and docs-check through sisho
+- @strong[nix]: update the sisho pin
+- reorganize dev documentation structure
+- @strong[nix]: take tomet, twrit and tomet-shelf from sisho
+- follow the rename of tomet-book to tomet-shelf
+- @strong[app]: adopt M3 Spec2025 theme and match note sheet bottom inset color
+- @strong[app]: polish directory selection, grid, note sheet, and M3 light theme
+- @strong[dev]: add a plan for the note scroll starting late at the top
+- @strong[dev]: add skills for the emulator and offscreen rendering, and reword the test one
+- @strong[dev]: record the upstream status of the COLRv1 emoji problem
+- @strong[dev]: add implementation plans, with the Android emoji problem as the first
+- @strong[i18n]: translate the About page lines for the build and the emoji font
+- @strong[ui]: make AccountAvatar centre itself and use it on Home too
+- @strong[core]: move host auth into provider, prepare syncs as jobs, and narrow the re-exports
+- box RenderItem::Element, measure wrapped text at its real width, fix design-doc references
+- share the render seam with snap and keep account tokens per vault
+- split oversized modules and move editing and startup logic into core
+- @strong[ui]: split the settings sheet into pages and share its forms
+- dedupe android jni handle, appearance settings, token store and test fixtures
+- @strong[provider]: share provider plumbing and unify the account connect flow
+- apply fmt and clippy fixes, drop unused deps and dead provider API
+- @strong[scripts]: rewrite ppm2png from TypeScript to Python
+- @strong[ui]: componentize setting headers and separate appearance from display
+- @strong[ui]: reorganize settings into Vaults & Sync, Appearance, and Navigation & Views
+- @strong[core]: extract sync, credentials, and time formatting into core
+- modularize index and render-tomet crates and fix compiler warnings
+- @strong[schema]: reorganize blueprints to tmtroot/schema and add adr blueprint
+- @strong[android]: drop software renderer, add ADR 0001 and project layout docs
+- @strong[desktop]: optimize release binary size with compiler and linker flags
+- @strong[justfile]: aggregate build artifacts into dist directory
+- @strong[app]: enlarge bottom bar icons and use menu-2 for more button
+- rename tomet-render to render-tomet and refine swipe affordances
+- @strong[ui]: rename screens to pages, extract note render, and group settings
+- @strong[ui]: extract widgets and introduce SettingsAdapter global to slim app.slint
+- @strong[core]: use tomet-edit std meta management and leaf node queries
+- @strong[core]: replace loro with lightweight zero-dependency undo stack
+- @strong[core]: merge editor into core and unify domain facade
+- @strong[app]: modularize session and lib into cohesive submodules
+- @strong[core]: extract non-UI session and directory logic into crates/core
+- @strong[merge]: replace local merge crate with tomet::merge
+- @strong[agents]: note jj --no-pager and unfamiliar-changes rules
+- migrate to origiri-frameworks (renamed from origami-frameworks)
+- standardize root documentation in English
+- @strong[repo]: add readme, contributing, and tmtbook config
+- @strong[nix]: update tomet-book and twrit inputs to cachix binary cache
+- @strong[nix]: configure cachix binary cache and update tomet input
+- consolidate tomet dependencies into facade crate and format UI
+- @strong[editor]: preserve layout trivia in meta and conflict resolution using tomet-edit
+- @strong[immermemo]: remove unused Android cert module
+- @strong[immermemo]: unify mobile abstractions across Android and iOS
+- @strong[immermemo]: separate mobile targets and resolve data dir via directories crate
+- @strong[immermemo]: remove superseded task-tracking files
+- @strong[origami]: catch up to origami-frameworks 1542eab
+- @strong[ui]: adopt shared origami-mobile dialog/section/tile components
+- bump origami-frameworks pin for the Icons -> TablerIcons rename
+- nix fmt (rustfmt, ktlint)
+- remove completed on-device-testing task files
+- @strong[editor]: drop unused anyhow dependency
+- @strong[editor,vault]: move Loro-backed History out of vault
+- remove completed migrate-shapes-to-icons task file
+- remove completed origami-mobile-upstream-migration task file
+- @strong[slint]: drop unused tomet-render/tomet-stats deps, move tomet-parser/printer to dev-dependencies
+- @strong[slint]: split the editor into crates/editor + crates/editor-slint, make block looks registry-driven
+- @strong[slint]: split generic widgets into crates/origami-mobile
+- @strong[slint]: dedupe the close-current-note-or-reopen tail
+- @strong[slint]: route every surface color through Colors, not raw Palette
+- @strong[slint]: extract ModalShell, SegmentedControl, PillButton
+- @strong[slint]: split the one giant UI test into named scenario helpers
+- @strong[vault]: fix token_blob.rs's stale android_keystore reference
+- @strong[vault]: split appdata.rs into paths/registry/settings
+- @strong[sync]: dedupe fetch/push and revwalk setup; narrow conflict scan
+- @strong[slint]: introduce \@tr() translations, bundle a ja catalog
+- @strong[slint]: use English for format_timestamp's relative-time strings
+- remove apps/flutter, update README for the current layout
+- @strong[slint]: dedupe the @mobile.conflict marker via immermemo-merge
+- @strong[sync]: split lib.rs into remote/reconcile/checkout/gc/history/fs
+- @strong[vault,index]: consolidate .tmt walk, drop dead search code
+- @strong[merge]: split lib.rs into merge/resolve/find_conflicts/markers
+- mini-card follows gesture and editor sheet fades fast
+- @strong[android]: drop fallback software renderer in favor of femtovg
+- @strong[slint]: standardize UI directory structure into screens and sheets
+- @strong[android]: add target-specific apk recipes and document extract_native_libs
+- @strong[slint]: organize session state and consolidate android platform modules
+- extract immermemo-vault crate for core domain logic
+- @strong[snap]: add snapshot coverage for search, settings, and action menu
+- standardize configs, update nix tools, and support Block::Section in merge
