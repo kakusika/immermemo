@@ -38,15 +38,25 @@ pub fn perform_haptic_with_type(_haptic_type: HapticType) {
             "trigger Android haptic feedback",
             |env, activity| {
                 let window = env
-                    .call_method(activity, "getWindow", "()Landroid/view/Window;", &[])?
+                    .call_method(
+                        activity,
+                        jni::jni_str!("getWindow"),
+                        jni::jni_sig!("()Landroid/view/Window;"),
+                        &[],
+                    )?
                     .l()?;
                 let decor_view = env
-                    .call_method(window, "getDecorView", "()Landroid/view/View;", &[])?
+                    .call_method(
+                        window,
+                        jni::jni_str!("getDecorView"),
+                        jni::jni_sig!("()Landroid/view/View;"),
+                        &[],
+                    )?
                     .l()?;
                 env.call_method(
                     decor_view,
-                    "performHapticFeedback",
-                    "(I)Z",
+                    jni::jni_str!("performHapticFeedback"),
+                    jni::jni_sig!("(I)Z"),
                     &[jni::objects::JValue::Int(constant)],
                 )
                 .map(|_| ())

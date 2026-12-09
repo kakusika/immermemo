@@ -45,9 +45,9 @@ origiri-richtext-flow = { git = "https://github.com/kakusika/origiri-frameworks.
 origiri-selection     = { git = "https://github.com/kakusika/origiri-frameworks.git" }
 origiri-theme         = { git = "https://github.com/kakusika/origiri-frameworks.git" }
 # --- Tomet ---
-tomet        = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-scalar = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-span   = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet        = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.1" }
+tomet-scalar = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.1" }
+tomet-span   = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.1" }
 # --- Slint ---
 # Target-specific backends and renderers are selected in `app/Cargo.toml`.
 slint = { version = "1.19", default-features = false, features = [
@@ -70,20 +70,20 @@ anyhow      = "1.0"
 base64      = "0.23"
 clru        = "0.6"
 directories = "6"
-git2        = { version = "0.19", features = ["vendored-libgit2", "vendored-openssl"] }
+git2        = { version = "0.21", features = ["https", "ssh", "vendored-libgit2", "vendored-openssl"] }
 # Same OpenSSL git2's vendored-openssl already builds and links; used to
 # verify TLS certificate chains ourselves where libgit2's own file-based
 # verification can't work at all (see crates/sync's `tls` module doc).
 mimalloc             = { version = "0.1", default-features = false }
 openssl              = "0.10"
-qrcode               = { version = "0.14", default-features = false }
-rusqlite             = { version = "0.33", features = ["bundled"] }
+qrcode               = { version = "0.15", default-features = false, features = ["std"] }
+rusqlite             = { version = "0.43", features = ["bundled", "fallible_uint"] }
 serde                = { version = "1.0", features = ["derive"] }
 serde_json           = "1.0"
-sha2                 = "0.10"
-ssh-key              = { version = "0.6", features = ["ed25519", "crypto", "std"] }
+sha2                 = "0.11"
+ssh-key              = { version = "0.7", features = ["ed25519", "crypto", "getrandom", "std"] }
 sys-locale           = "0.3"
-unicode-segmentation = "1.12"
+unicode-segmentation = "1.14"
 webbrowser           = "1"
 
 [profile.dev.package."*"]

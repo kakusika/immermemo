@@ -302,7 +302,10 @@ mod tests {
         );
         let updated_repo = git2::Repository::open(vault.path()).unwrap();
         let remote = updated_repo.find_remote("origin").unwrap();
-        assert_eq!(remote.url(), Some("https://github.com/example/updated.git"));
+        assert_eq!(
+            remote.url().ok(),
+            Some("https://github.com/example/updated.git")
+        );
     }
 
     #[test]

@@ -95,7 +95,7 @@ impl Vault {
                     let commit_id = oid.to_string();
                     let short_id = commit_id[..7.min(commit_id.len())].to_string();
                     let timestamp_secs = commit.time().seconds();
-                    let summary = commit.summary().unwrap_or("").to_string();
+                    let summary = commit.summary().ok().flatten().unwrap_or("").to_string();
 
                     revisions.push(FileRevision {
                         commit_id,
@@ -128,7 +128,7 @@ impl Vault {
             let commit_id = oid.to_string();
             let short_id = commit_id[..7.min(commit_id.len())].to_string();
             let timestamp_secs = commit.time().seconds();
-            let summary = commit.summary().unwrap_or("").to_string();
+            let summary = commit.summary().ok().flatten().unwrap_or("").to_string();
 
             commits.push(CommitSummary {
                 commit_id,

@@ -59,7 +59,8 @@ impl AppData {
         if in_tree.exists()
             && let Ok(repo) = git2::Repository::open(vault_dir)
             && let Ok(remote) = repo.find_remote("origin")
-            && let Some(url) = remote.url().map(str::trim).filter(|s| !s.is_empty())
+            && let Ok(url) = remote.url().map(str::trim)
+            && !url.is_empty()
         {
             return Some(url.to_string());
         }

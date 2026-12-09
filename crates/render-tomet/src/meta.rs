@@ -1,6 +1,6 @@
 //! Note metadata and directives extraction (`@meta`, `@kind`, `@config`, `@use`).
 
-use tomet::ast::{Block, Element, ElementView, File, Inline, Tuple, Value};
+use tomet::ast::{Block, Element, ElementView, Document, Inline, Tuple, Value};
 use tomet_scalar::Scalar;
 
 use crate::inline::inline_content;
@@ -9,7 +9,7 @@ use crate::types::{ElementArgs, ElementIdentity, RenderItem};
 /// Every `key: value` entry of `src`'s top-level `::meta(...)` or `@meta{ ... }`
 /// group, in source order. Empty if there is no such group.
 pub(crate) fn meta_pairs(src: &str) -> Vec<(String, Value)> {
-    let Ok(doc) = tomet::parse_file(src) else {
+    let Ok(doc) = tomet::parse_document(src) else {
         return Vec::new();
     };
     if let Some(decl) = doc
@@ -23,7 +23,7 @@ pub(crate) fn meta_pairs(src: &str) -> Vec<(String, Value)> {
                 .filter_map(|e| e.name().map(|k| (k.to_owned(), e.value().clone())))
                 .collect();
         }
-        if let Some(group) = &decl.data.value {
+        if let Some(group) = &decl.data.meta {
             return group.pairs().map(|(k, v)| (k.clone(), v.clone())).collect();
         }
     }
@@ -32,7 +32,7 @@ pub(crate) fn meta_pairs(src: &str) -> Vec<(String, Value)> {
         _ => None,
     });
     if let Some(el) = meta {
-        if let Some(group) = &el.data.value {
+        if let Some(group) = &el.data.meta {
             return group.pairs().map(|(k, v)| (k.clone(), v.clone())).collect();
         }
         if let Some(args) = &el.data.args {
@@ -121,7 +121,7 @@ pub(crate) fn format_meta_value(value: &Value) -> String {
         Value::Scalar(Scalar::Int(i)) => i.to_string(),
         Value::Scalar(Scalar::Float(f)) => f.to_string(),
         Value::Scalar(Scalar::Number(s) | Scalar::Text(s)) => s.clone(),
-        Value::Call(name, args) => {
+        Value::Constructor(name, args) => {
             if args.is_empty() {
                 name.clone()
             } else {
@@ -129,9 +129,9 @@ pub(crate) fn format_meta_value(value: &Value) -> String {
             }
         }
         Value::Tuple(tuple) => format_tuple(tuple),
-        Value::Interp(_) => "interp".to_string(),
+        Value::Expr(_) => "interp".to_string(),
         Value::Hole(_) => "hole".to_string(),
-        Value::TypeSeat(_) => "type".to_string(),
+        Value::TypeSlot(_) => "type".to_string(),
         Value::Element(el) => {
             if let Some(args) = &el.data.args {
                 format!("@{}({})", el.name, format_tuple(args))
@@ -169,7 +169,7 @@ fn kind_from_args(args: &Tuple) -> Option<String> {
             if entry.name().is_none() {
                 match entry.value() {
                     Value::Scalar(Scalar::Text(s)) => return Some(s.clone()),
-                    Value::Call(ident, _) => return Some(ident.clone()),
+                    Value::Constructor(ident, _) => return Some(ident.clone()),
                     _ => {}
                 }
             }
@@ -180,7 +180,7 @@ fn kind_from_args(args: &Tuple) -> Option<String> {
         if k.is_empty() || k == "type" || k == "name" || k == "kind" {
             match entry.value() {
                 Value::Scalar(Scalar::Text(s)) => return Some(s.clone()),
-                Value::Call(ident, _) => return Some(ident.clone()),
+                Value::Constructor(ident, _) => return Some(ident.clone()),
                 _ => {}
             }
         }
@@ -191,7 +191,7 @@ fn kind_from_args(args: &Tuple) -> Option<String> {
 /// Extracts the note's kind from `::kind(...)`, `@kind(...)`, `@doc.kind(...)`, or `@std.kind(...)`
 /// if present at document level.
 pub fn extract_note_kind(src: &str) -> Option<String> {
-    let doc: File = tomet::parse_file(src).ok()?;
+    let doc: Document = tomet::parse_document(src).ok()?;
     for decl in &doc.header {
         if decl.name.name == "kind"
             && matches!(
@@ -238,7 +238,7 @@ pub fn extract_note_kind(src: &str) -> Option<String> {
 /// Extracts metadata key-value pairs from top-level `::meta(...)` / `@meta{ ... }` and
 /// `::config(...)` / `@config(...)` blocks in `src`. Returns `(key, formatted_value)` pairs.
 pub fn extract_note_metadata(src: &str) -> Vec<(String, String)> {
-    let doc: File = match tomet::parse_file(src) {
+    let doc: Document = match tomet::parse_document(src) {
         Ok(doc) => doc,
         Err(_) => return Vec::new(),
     };
@@ -266,7 +266,7 @@ pub fn extract_note_metadata(src: &str) -> Vec<(String, String)> {
                 }
             }
         }
-        if let Some(group) = &decl.data.value {
+        if let Some(group) = &decl.data.meta {
             for (k, v) in group.pairs() {
                 let key = match prefix {
                     Some(p) => format!("{p}{k}"),
@@ -289,7 +289,7 @@ pub fn extract_note_metadata(src: &str) -> Vec<(String, String)> {
                 "config" => Some("config."),
                 _ => continue,
             };
-            if let Some(group) = &el.data.value {
+            if let Some(group) = &el.data.meta {
                 for (k, v) in group.pairs() {
                     let key = match prefix {
                         Some(p) => format!("{p}{k}"),

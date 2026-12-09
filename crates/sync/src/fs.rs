@@ -69,7 +69,7 @@ pub(crate) fn stage_dir(
             && entry.file_size == file_size
             && entry.mtime.seconds() == mtime.0
             && entry.mtime.nanoseconds() == mtime.1
-            && entry.id != Oid::zero()
+            && entry.id != Oid::ZERO_SHA1
         {
             // Unchanged: stat cache matches, no need to read file contents or re-hash
             return Ok(());
@@ -111,7 +111,7 @@ pub(crate) fn stage_bytes(
         uid: 0,
         gid: 0,
         file_size: data.len() as u32,
-        id: Oid::zero(),
+        id: Oid::ZERO_SHA1,
         flags: 0,
         flags_extended: 0,
         path: path.as_bytes().to_vec(),

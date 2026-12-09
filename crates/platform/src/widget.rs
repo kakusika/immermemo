@@ -50,16 +50,26 @@ pub fn export_recent_notes(_index: &NoteIndex) {
             crate::android::activity::call_logged("notify widget", |env, activity| {
                 // `android_main` runs on a plain native pthread, not one the
                 // framework attached with the app's classloader as context, so
-                // `JNIEnv::find_class` resolves against the bootstrap
+                // `Env::find_class` resolves against the bootstrap
                 // classloader and can't see `dev.immermemo.app.widget.*`: it
                 // throws `ClassNotFoundException` and, left unhandled, the next
                 // JNI call aborts the process ("No pending exception
                 // expected"). The activity's own loader sees our classes.
                 let class = env
-                    .call_method(activity, "getClass", "()Ljava/lang/Class;", &[])?
+                    .call_method(
+                        activity,
+                        jni::jni_str!("getClass"),
+                        jni::jni_sig!("()Ljava/lang/Class;"),
+                        &[],
+                    )?
                     .l()?;
                 let loader = env
-                    .call_method(&class, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?
+                    .call_method(
+                        &class,
+                        jni::jni_str!("getClassLoader"),
+                        jni::jni_sig!("()Ljava/lang/ClassLoader;"),
+                        &[],
+                    )?
                     .l()?;
                 // `loadClass` wants the dotted binary name, unlike `find_class`'s
                 // slash-separated one.
@@ -67,15 +77,16 @@ pub fn export_recent_notes(_index: &NoteIndex) {
                 let class_obj = env
                     .call_method(
                         &loader,
-                        "loadClass",
-                        "(Ljava/lang/String;)Ljava/lang/Class;",
+                        jni::jni_str!("loadClass"),
+                        jni::jni_sig!("(Ljava/lang/String;)Ljava/lang/Class;"),
                         &[jni::objects::JValue::Object(&name)],
                     )?
                     .l()?;
+                let widget_class = env.cast_local::<jni::objects::JClass>(class_obj)?;
                 env.call_static_method(
-                    jni::objects::JClass::from(class_obj),
-                    "requestUpdate",
-                    "(Landroid/content/Context;)V",
+                    widget_class,
+                    jni::jni_str!("requestUpdate"),
+                    jni::jni_sig!("(Landroid/content/Context;)V"),
                     &[jni::objects::JValue::Object(activity)],
                 )
                 .map(|_| ())
@@ -94,14 +105,19 @@ pub fn export_recent_notes(_index: &NoteIndex) {
 pub fn read_launch_note_path() -> Option<std::path::PathBuf> {
     crate::android::activity::call(|env, activity| {
         let intent = env
-            .call_method(activity, "getIntent", "()Landroid/content/Intent;", &[])?
+            .call_method(
+                activity,
+                jni::jni_str!("getIntent"),
+                jni::jni_sig!("()Landroid/content/Intent;"),
+                &[],
+            )?
             .l()?;
         let key = env.new_string("note_path")?;
         let value = env
             .call_method(
                 &intent,
-                "getStringExtra",
-                "(Ljava/lang/String;)Ljava/lang/String;",
+                jni::jni_str!("getStringExtra"),
+                jni::jni_sig!("(Ljava/lang/String;)Ljava/lang/String;"),
                 &[jni::objects::JValue::Object(&key)],
             )?
             .l()?;

@@ -1,6 +1,6 @@
 //! Block-level document classification and grouping.
 
-use tomet::ast::{Block, ElementView, File};
+use tomet::ast::{Block, ElementView, Document};
 
 use crate::inline::{
     classify_inline_seq, element_item, inline_content, style_wrapper, walk_inline_seq,
@@ -21,7 +21,7 @@ pub(crate) fn is_atomic_bare(el: ElementView<'_>) -> bool {
 /// Classifies `src`'s top-level blocks (and, for a [`Block::Paragraph`],
 /// its inline content) into [`RenderItem`]s, in source order.
 pub fn classify(src: &str) -> Vec<RenderItem> {
-    let doc: File = match tomet::parse_file(src) {
+    let doc: Document = match tomet::parse_document(src) {
         Ok(doc) => doc,
         Err(_) => {
             return vec![RenderItem::Text(
@@ -40,7 +40,7 @@ pub fn classify(src: &str) -> Vec<RenderItem> {
 /// Keeps each source block's [`RenderItem`]s grouped (and tagged with [`RenderBlockKind`])
 /// instead of flattening them into one document-wide list.
 pub fn classify_blocks(src: &str) -> Result<Vec<(RenderBlockKind, Vec<RenderItem>)>, ParseFailed> {
-    let doc: File = tomet::parse_file(src).map_err(|_| ParseFailed)?;
+    let doc: Document = tomet::parse_document(src).map_err(|_| ParseFailed)?;
     Ok(doc
         .body
         .iter()
@@ -79,7 +79,7 @@ pub(crate) fn classify_block_groups(
             groups
         }
         Block::List(list) => classify_list(list, 0, skip_metadata),
-        Block::Hole(_) | Block::TypeSeat(_) | Block::Interp(_) => vec![(
+        Block::Hole(_) | Block::TypeSlot(_) | Block::Expr(_) => vec![(
             RenderBlockKind::Paragraph,
             vec![RenderItem::Text(block.span(), TextStyle::default())],
         )],

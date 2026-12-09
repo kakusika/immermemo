@@ -196,6 +196,6 @@ mod tests {
         // The commit exists in the in-tree .git repo
         let repo = git2::Repository::open(a.notes.path()).unwrap();
         let head = repo.head().unwrap().peel_to_commit().unwrap();
-        assert_eq!(head.summary(), Some("sync"));
+        assert_eq!(head.summary().unwrap(), Some("sync"));
     }
 }

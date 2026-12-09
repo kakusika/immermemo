@@ -1,6 +1,6 @@
 //! Inline elements classification, styling wrapper aggregation, and text span splitting.
 
-use tomet::ast::{Block, ElementView, Group, Inline, Tuple, Value};
+use tomet::ast::{Block, ElementView, MetaGroup, Inline, Tuple, Value};
 use tomet_scalar::Scalar;
 use tomet_span::Span;
 
@@ -125,7 +125,7 @@ pub(crate) fn element_item(el: ElementView<'_>) -> RenderItem {
             .content
             .and_then(|blocks| blocks.iter().map(Block::span).reduce(|a, b| a.union(&b))),
         args_summary: summarize_args(el.args()),
-        data_summary: summarize_data(el.value()),
+        data_summary: summarize_data(el.meta()),
         args: element_args(el.args()),
         block_args: block_args(el.args()),
     }))
@@ -188,8 +188,8 @@ pub(crate) fn summarize_args(args: Option<&Tuple>) -> String {
     }
 }
 
-/// A short description of an element's `{value}` group: its pair keys, joined.
-pub(crate) fn summarize_data(value: Option<&Group>) -> String {
+/// A short description of an element's `{...}` meta group: its pair keys, joined.
+pub(crate) fn summarize_data(value: Option<&MetaGroup>) -> String {
     match value {
         None => String::new(),
         Some(group) => group
@@ -230,10 +230,10 @@ pub(crate) fn summarize_value(value: &Value) -> String {
     match value {
         Value::Scalar(s) => summarize_scalar(s),
         Value::Tuple(tuple) => summarize_tuple(tuple),
-        Value::Call(name, args) => format!("{name}({} arg(s))", args.len()),
-        Value::Interp(_) => "interp".to_string(),
+        Value::Constructor(name, args) => format!("{name}({} arg(s))", args.len()),
+        Value::Expr(_) => "interp".to_string(),
         Value::Hole(_) => "hole".to_string(),
-        Value::TypeSeat(_) => "type".to_string(),
+        Value::TypeSlot(_) => "type".to_string(),
         Value::Element(el) => el.name.to_string(),
         Value::Blocks(blocks) => format!("[{} block(s)]", blocks.len()),
     }

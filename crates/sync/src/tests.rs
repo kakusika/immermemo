@@ -307,7 +307,7 @@ fn in_tree_git_repository_syncs_and_interoperates_with_external_git() {
 
     // Verify git commit is visible to the in-tree repo and external git commands
     let head = in_tree_repo.head().unwrap().peel_to_commit().unwrap();
-    assert_eq!(head.summary(), Some("sync"));
+    assert_eq!(head.summary().unwrap(), Some("sync"));
 
     // Verify working tree is clean for external git tools
     let statuses = in_tree_repo.statuses(None).unwrap();

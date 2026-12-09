@@ -60,7 +60,7 @@ pub struct ElementItem {
     /// The element's own `[content]` span, if it has one -- `None`
     /// for an element with no bracketed content at all.
     pub content: Option<Span>,
-    /// A generic fallback description of `(args)`/`{value}`.
+    /// A generic fallback description of `(args)`/`{meta}`.
     pub args_summary: String,
     pub data_summary: String,
     /// Every string-valued entry of `(args)`, structured instead of flattened.

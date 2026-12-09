@@ -11,6 +11,8 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use jni::{jni_sig, jni_str};
+
 static NOTIFIED: AtomicBool = AtomicBool::new(false);
 
 /// Registers a rendering notifier on `window` that calls
@@ -26,8 +28,13 @@ pub fn notify_on_first_frame(window: &slint::Window) {
             return;
         }
         super::activity::call_logged("release the Android splash screen", |env, activity| {
-            env.call_method(activity, "markFirstFrameRendered", "()V", &[])
-                .map(|_| ())
+            env.call_method(
+                activity,
+                jni_str!("markFirstFrameRendered"),
+                jni_sig!("()V"),
+                &[],
+            )
+            .map(|_| ())
         });
     });
 }

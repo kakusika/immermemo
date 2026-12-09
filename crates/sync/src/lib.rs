@@ -428,9 +428,9 @@ impl Vault {
                 return ConflictSide::Unknown;
             };
             match parent.author().email() {
-                Some(email) if self.email_is_this_device(email) => ConflictSide::Mine,
-                Some(_) => ConflictSide::NotMine,
-                None => ConflictSide::Unknown,
+                Ok(email) if self.email_is_this_device(email) => ConflictSide::Mine,
+                Ok(_) => ConflictSide::NotMine,
+                Err(_) => ConflictSide::Unknown,
             }
         };
         ConflictAuthorship {

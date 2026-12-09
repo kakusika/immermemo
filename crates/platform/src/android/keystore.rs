@@ -12,9 +12,9 @@
 use std::path::PathBuf;
 
 use anyhow::{Context, Result};
-use jni::objects::{JObject, JString, JValue};
+use jni::objects::{JByteArray, JObject, JObjectArray, JString, JValue};
 use jni::sys::jint;
-use jni::{JNIEnv, JavaVM};
+use jni::{Env, JavaVM, jni_sig, jni_str};
 
 use immermemo_core::{TokenStore, token_blob};
 
@@ -35,35 +35,32 @@ const TRANSFORMATION: &str = "AES/GCM/NoPadding";
 const GCM_TAG_BITS: jint = 128;
 
 pub struct AndroidKeystoreTokenStore {
-    vm: JavaVM,
     path: PathBuf,
 }
 
 impl AndroidKeystoreTokenStore {
-    /// # Safety
-    /// `vm_ptr` must be the `JavaVM*` an `AndroidApp` hands out
-    /// (`app.vm_as_ptr()`), valid for the process's lifetime.
-    pub unsafe fn new(vm_ptr: *mut std::ffi::c_void, path: PathBuf) -> Result<Self> {
-        let vm = unsafe { JavaVM::from_raw(vm_ptr.cast())? };
-        Ok(Self { vm, path })
+    /// Reaches the Keystore through the process's JVM, which
+    /// [`super::activity::init`] registers; until then, loading and saving fail.
+    pub fn new(path: PathBuf) -> Self {
+        Self { path }
     }
 
     /// Loads the AES key from the Keystore, generating it on first use.
-    fn secret_key<'a>(&self, env: &mut JNIEnv<'a>) -> Result<JObject<'a>> {
-        let ks_class = env.find_class("java/security/KeyStore")?;
+    fn secret_key<'a>(&self, env: &mut Env<'a>) -> Result<JObject<'a>> {
+        let ks_class = env.find_class(jni_str!("java/security/KeyStore"))?;
         let provider = env.new_string("AndroidKeyStore")?;
         let ks = env
             .call_static_method(
                 ks_class,
-                "getInstance",
-                "(Ljava/lang/String;)Ljava/security/KeyStore;",
+                jni_str!("getInstance"),
+                jni_sig!("(Ljava/lang/String;)Ljava/security/KeyStore;"),
                 &[JValue::Object(&provider)],
             )?
             .l()?;
         env.call_method(
             &ks,
-            "load",
-            "(Ljava/security/KeyStore$LoadStoreParameter;)V",
+            jni_str!("load"),
+            jni_sig!("(Ljava/security/KeyStore$LoadStoreParameter;)V"),
             &[JValue::Object(&JObject::null())],
         )?;
         check_exception(env, "KeyStore.load")?;
@@ -72,8 +69,8 @@ impl AndroidKeystoreTokenStore {
         let has_key = env
             .call_method(
                 &ks,
-                "containsAlias",
-                "(Ljava/lang/String;)Z",
+                jni_str!("containsAlias"),
+                jni_sig!("(Ljava/lang/String;)Z"),
                 &[JValue::Object(&alias)],
             )?
             .z()?;
@@ -84,8 +81,8 @@ impl AndroidKeystoreTokenStore {
         let key = env
             .call_method(
                 &ks,
-                "getKey",
-                "(Ljava/lang/String;[C)Ljava/security/Key;",
+                jni_str!("getKey"),
+                jni_sig!("(Ljava/lang/String;[C)Ljava/security/Key;"),
                 &[JValue::Object(&alias), JValue::Object(&JObject::null())],
             )?
             .l()?;
@@ -93,25 +90,26 @@ impl AndroidKeystoreTokenStore {
         Ok(key)
     }
 
-    fn generate_key(&self, env: &mut JNIEnv, alias: &JString) -> Result<()> {
-        let kg_class = env.find_class("javax/crypto/KeyGenerator")?;
+    fn generate_key(&self, env: &mut Env, alias: &JString) -> Result<()> {
+        let kg_class = env.find_class(jni_str!("javax/crypto/KeyGenerator"))?;
         let algo = env.new_string("AES")?;
         let provider = env.new_string("AndroidKeyStore")?;
         let kg = env
             .call_static_method(
                 kg_class,
-                "getInstance",
-                "(Ljava/lang/String;Ljava/lang/String;)Ljavax/crypto/KeyGenerator;",
+                jni_str!("getInstance"),
+                jni_sig!("(Ljava/lang/String;Ljava/lang/String;)Ljavax/crypto/KeyGenerator;"),
                 &[JValue::Object(&algo), JValue::Object(&provider)],
             )?
             .l()?;
         check_exception(env, "KeyGenerator.getInstance")?;
 
-        let builder_class =
-            env.find_class("android/security/keystore/KeyGenParameterSpec$Builder")?;
+        let builder_class = env.find_class(jni_str!(
+            "android/security/keystore/KeyGenParameterSpec$Builder"
+        ))?;
         let builder = env.new_object(
             builder_class,
-            "(Ljava/lang/String;I)V",
+            jni_sig!("(Ljava/lang/String;I)V"),
             &[
                 JValue::Object(alias),
                 JValue::Int(PURPOSE_ENCRYPT_AND_DECRYPT),
@@ -120,21 +118,25 @@ impl AndroidKeystoreTokenStore {
         check_exception(env, "KeyGenParameterSpec.Builder")?;
 
         let gcm = env.new_string("GCM")?;
-        let block_modes = env.new_object_array(1, "java/lang/String", &gcm)?;
+        let block_modes = JObjectArray::<JString>::new(env, 1, &gcm)?;
         env.call_method(
             &builder,
-            "setBlockModes",
-            "([Ljava/lang/String;)Landroid/security/keystore/KeyGenParameterSpec$Builder;",
+            jni_str!("setBlockModes"),
+            jni_sig!(
+                "([Ljava/lang/String;)Landroid/security/keystore/KeyGenParameterSpec$Builder;"
+            ),
             &[JValue::Object(&block_modes)],
         )?;
         check_exception(env, "KeyGenParameterSpec.Builder.setBlockModes")?;
 
         let no_padding = env.new_string("NoPadding")?;
-        let paddings = env.new_object_array(1, "java/lang/String", &no_padding)?;
+        let paddings = JObjectArray::<JString>::new(env, 1, &no_padding)?;
         env.call_method(
             &builder,
-            "setEncryptionPaddings",
-            "([Ljava/lang/String;)Landroid/security/keystore/KeyGenParameterSpec$Builder;",
+            jni_str!("setEncryptionPaddings"),
+            jni_sig!(
+                "([Ljava/lang/String;)Landroid/security/keystore/KeyGenParameterSpec$Builder;"
+            ),
             &[JValue::Object(&paddings)],
         )?;
         check_exception(env, "KeyGenParameterSpec.Builder.setEncryptionPaddings")?;
@@ -142,8 +144,8 @@ impl AndroidKeystoreTokenStore {
         let spec = env
             .call_method(
                 &builder,
-                "build",
-                "()Landroid/security/keystore/KeyGenParameterSpec;",
+                jni_str!("build"),
+                jni_sig!("()Landroid/security/keystore/KeyGenParameterSpec;"),
                 &[],
             )?
             .l()?;
@@ -151,24 +153,29 @@ impl AndroidKeystoreTokenStore {
 
         env.call_method(
             &kg,
-            "init",
-            "(Ljava/security/spec/AlgorithmParameterSpec;)V",
+            jni_str!("init"),
+            jni_sig!("(Ljava/security/spec/AlgorithmParameterSpec;)V"),
             &[JValue::Object(&spec)],
         )?;
         check_exception(env, "KeyGenerator.init")?;
 
-        env.call_method(&kg, "generateKey", "()Ljavax/crypto/SecretKey;", &[])?;
+        env.call_method(
+            &kg,
+            jni_str!("generateKey"),
+            jni_sig!("()Ljavax/crypto/SecretKey;"),
+            &[],
+        )?;
         check_exception(env, "KeyGenerator.generateKey")
     }
 
-    fn cipher<'a>(&self, env: &mut JNIEnv<'a>) -> Result<JObject<'a>> {
-        let cipher_class = env.find_class("javax/crypto/Cipher")?;
+    fn cipher<'a>(&self, env: &mut Env<'a>) -> Result<JObject<'a>> {
+        let cipher_class = env.find_class(jni_str!("javax/crypto/Cipher"))?;
         let transformation = env.new_string(TRANSFORMATION)?;
         let cipher = env
             .call_static_method(
                 cipher_class,
-                "getInstance",
-                "(Ljava/lang/String;)Ljavax/crypto/Cipher;",
+                jni_str!("getInstance"),
+                jni_sig!("(Ljava/lang/String;)Ljavax/crypto/Cipher;"),
                 &[JValue::Object(&transformation)],
             )?
             .l()?;
@@ -176,49 +183,56 @@ impl AndroidKeystoreTokenStore {
         Ok(cipher)
     }
 
-    fn encrypt(&self, env: &mut JNIEnv, plaintext: &[u8]) -> Result<Vec<u8>> {
+    fn encrypt(&self, env: &mut Env, plaintext: &[u8]) -> Result<Vec<u8>> {
         let key = self.secret_key(env)?;
         let cipher = self.cipher(env)?;
         env.call_method(
             &cipher,
-            "init",
-            "(ILjava/security/Key;)V",
+            jni_str!("init"),
+            jni_sig!("(ILjava/security/Key;)V"),
             &[JValue::Int(CIPHER_ENCRYPT_MODE), JValue::Object(&key)],
         )?;
         check_exception(env, "Cipher.init(ENCRYPT_MODE)")?;
 
-        let iv_obj = env.call_method(&cipher, "getIV", "()[B", &[])?.l()?;
-        let iv = env.convert_byte_array(jni::objects::JByteArray::from(iv_obj))?;
+        let iv_obj = env
+            .call_method(&cipher, jni_str!("getIV"), jni_sig!("()[B"), &[])?
+            .l()?;
+        let iv = env.convert_byte_array(env.cast_local::<JByteArray>(iv_obj)?)?;
 
         let input = env.byte_array_from_slice(plaintext)?;
         let output = env
-            .call_method(&cipher, "doFinal", "([B)[B", &[JValue::Object(&input)])?
+            .call_method(
+                &cipher,
+                jni_str!("doFinal"),
+                jni_sig!("([B)[B"),
+                &[JValue::Object(&input)],
+            )?
             .l()?;
         check_exception(env, "Cipher.doFinal(encrypt)")?;
-        let ciphertext = env.convert_byte_array(jni::objects::JByteArray::from(output))?;
+        let ciphertext = env.convert_byte_array(env.cast_local::<JByteArray>(output)?)?;
 
         Ok(token_blob::encode(&iv, &ciphertext))
     }
 
-    fn decrypt(&self, env: &mut JNIEnv, blob: &[u8]) -> Result<Vec<u8>> {
+    fn decrypt(&self, env: &mut Env, blob: &[u8]) -> Result<Vec<u8>> {
         let (iv, ciphertext) = token_blob::decode(blob)?;
 
         let key = self.secret_key(env)?;
         let cipher = self.cipher(env)?;
 
-        let spec_class = env.find_class("javax/crypto/spec/GCMParameterSpec")?;
+        let spec_class = env.find_class(jni_str!("javax/crypto/spec/GCMParameterSpec"))?;
         let iv_array = env.byte_array_from_slice(iv)?;
         let spec = env.new_object(
             spec_class,
-            "(I[B)V",
+            jni_sig!("(I[B)V"),
             &[JValue::Int(GCM_TAG_BITS), JValue::Object(&iv_array)],
         )?;
         check_exception(env, "GCMParameterSpec")?;
 
         env.call_method(
             &cipher,
-            "init",
-            "(ILjava/security/Key;Ljava/security/spec/AlgorithmParameterSpec;)V",
+            jni_str!("init"),
+            jni_sig!("(ILjava/security/Key;Ljava/security/spec/AlgorithmParameterSpec;)V"),
             &[
                 JValue::Int(CIPHER_DECRYPT_MODE),
                 JValue::Object(&key),
@@ -229,10 +243,15 @@ impl AndroidKeystoreTokenStore {
 
         let input = env.byte_array_from_slice(ciphertext)?;
         let output = env
-            .call_method(&cipher, "doFinal", "([B)[B", &[JValue::Object(&input)])?
+            .call_method(
+                &cipher,
+                jni_str!("doFinal"),
+                jni_sig!("([B)[B"),
+                &[JValue::Object(&input)],
+            )?
             .l()?;
         check_exception(env, "Cipher.doFinal(decrypt)")?;
-        Ok(env.convert_byte_array(jni::objects::JByteArray::from(output))?)
+        Ok(env.convert_byte_array(env.cast_local::<JByteArray>(output)?)?)
     }
 }
 
@@ -243,18 +262,18 @@ impl TokenStore for AndroidKeystoreTokenStore {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(e) => return Err(e.into()),
         };
-        let mut env = self.vm.attach_current_thread()?;
-        let plaintext = self
-            .decrypt(&mut env, &blob)
-            .context("decrypting the saved token")?;
+        let plaintext = JavaVM::singleton()?.attach_current_thread(|env| {
+            self.decrypt(env, &blob)
+                .context("decrypting the saved token")
+        })?;
         Ok(Some(String::from_utf8(plaintext)?))
     }
 
     fn save(&self, token: &str) -> Result<()> {
-        let mut env = self.vm.attach_current_thread()?;
-        let blob = self
-            .encrypt(&mut env, token.as_bytes())
-            .context("encrypting the token")?;
+        let blob = JavaVM::singleton()?.attach_current_thread(|env| {
+            self.encrypt(env, token.as_bytes())
+                .context("encrypting the token")
+        })?;
         if let Some(parent) = self.path.parent() {
             std::fs::create_dir_all(parent)?;
         }
@@ -267,19 +286,23 @@ impl TokenStore for AndroidKeystoreTokenStore {
 /// its message (also left on logcat via `exception_describe`) instead of
 /// letting it cross back into Rust, where the `jni` crate would otherwise
 /// abort the process.
-fn check_exception(env: &mut JNIEnv, what: &str) -> Result<()> {
-    if !env.exception_check()? {
+fn check_exception(env: &mut Env, what: &str) -> Result<()> {
+    let Some(thrown) = env.exception_occurred() else {
         return Ok(());
-    }
-    let thrown = env.exception_occurred()?;
-    env.exception_describe()?;
-    env.exception_clear()?;
+    };
+    env.exception_describe();
+    env.exception_clear();
     let message = env
-        .call_method(&thrown, "toString", "()Ljava/lang/String;", &[])
+        .call_method(
+            &thrown,
+            jni_str!("toString"),
+            jni_sig!("()Ljava/lang/String;"),
+            &[],
+        )
         .ok()
         .and_then(|v| v.l().ok())
-        .map(JString::from)
-        .and_then(|s| env.get_string(&s).ok().map(String::from))
+        .and_then(|v| env.cast_local::<JString>(v).ok())
+        .and_then(|s| s.try_to_string(env).ok())
         .unwrap_or_else(|| "<no message>".to_owned());
     anyhow::bail!("{what}: {message}")
 }
