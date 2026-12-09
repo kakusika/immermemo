@@ -100,6 +100,19 @@ jobs:
           printf '%s' "$IMMERMEMO_RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
           echo "IMMERMEMO_RELEASE_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
 
+      # Fails here, before the build, when the secrets do not open the key:
+      # a wrong password or alias otherwise surfaces only at Gradle's final
+      # signing step.
+      - name: The release key opens
+        run: |
+          if ! nix develop --command keytool -list -storetype PKCS12 \
+              -keystore "$IMMERMEMO_RELEASE_KEYSTORE" \
+              -storepass:env IMMERMEMO_RELEASE_KEYSTORE_PASSWORD \
+              -alias "$IMMERMEMO_RELEASE_KEY_ALIAS" > /dev/null; then
+            echo "::error::the keystore in IMMERMEMO_RELEASE_KEYSTORE_BASE64 does not open with IMMERMEMO_RELEASE_KEYSTORE_PASSWORD, or has no key IMMERMEMO_RELEASE_KEY_ALIAS"
+            exit 1
+          fi
+
       # The runner's own Android variables point into /usr/local/lib/android,
       # removed above; cargo-ndk would take ANDROID_NDK_HOME over the dev
       # shell's ANDROID_NDK_ROOT. Only the dev shell's SDK and NDK are used.
